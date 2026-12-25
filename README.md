@@ -1,6 +1,4 @@
 cat > README.md <<'EOF'
-# shushary_karta_mest
-
 MVP карты мест Шушар
 
 ## Локальный запуск
