@@ -19,19 +19,17 @@
   <main class="layout">
     <div id="map" class="map"></div>
 
-    <aside id="panel" class="panel" hidden>
-      <button id="panel-close" class="panel__close" aria-label="Закрыть">×</button>
-      <div class="panel__photo">
-        <img id="panel-photo" src="img/placeholder.svg" alt="">
-      </div>
-      <div class="panel__body">
-        <h2 id="panel-title"></h2>
-        <p id="panel-meta" class="panel__meta"></p>
-        <hr class="panel__rule">
-        <p id="panel-desc" class="panel__desc"></p>
-      </div>
-    </aside>
+    <button id="home-btn" class="home-btn" type="button" title="К Шушарам" aria-label="К Шушарам">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 1.5 14.5 7v7.5h-4V10h-5v4.5h-4V7L8 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </main>
+
+  <footer class="site-footer">
+    <span>© 2025 · Вторая жизнь района · Шушары</span>
+    <span>Команда №3 · МЛА+ · РБК</span>
+  </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="app.js"></script>
