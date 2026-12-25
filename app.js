@@ -57,7 +57,6 @@ fetch('data/points.json')
           closeButton: true,
           autoPan: true,
           autoPanPadding: [24, 24],
-          offset: [0, -12],
           className: 'popup'
         });
     });
