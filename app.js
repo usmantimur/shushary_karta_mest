@@ -13,12 +13,10 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_L
   maxZoom: 16
 }).addTo(map);
 
-/* ---------- Кнопка "домой" ---------- */
 document.getElementById('home-btn').addEventListener('click', () => {
   map.flyTo(HOME_VIEW.center, HOME_VIEW.zoom, { duration: 0.6 });
 });
 
-/* ---------- Попап ---------- */
 function popupHtml(p) {
   const kicker = p.type === 'house' ? 'Жилой дом' : 'Точка на карте';
   return `
@@ -38,22 +36,34 @@ const popupOpts = {
   className: 'popup'
 };
 
-/* ---------- Загрузка точек и полигонов ---------- */
-const byOsmId = new Map();   // osm_id -> описание
-const markers = [];          // точки без полигона
+const byOsmId = new Map();
 
 Promise.all([
   fetch('data/points.json').then(r => r.json()),
-  fetch('data/buildings.geojson').then(r => r.ok ? r.json() : null).catch(() => null)
-]).then(([pointsData, geo]) => {
-  // 1. Индекс описаний по osm_id
+  fetch('data/boundary.geojson').then(r => r.ok ? r.json() : null).catch(() => null),
+  fetch('data/houses.geojson').then(r => r.ok ? r.json() : null).catch(() => null)
+]).then(([pointsData, boundary, houses]) => {
   pointsData.points.forEach(p => {
     if (p.osm_id) byOsmId.set(String(p.osm_id), p);
   });
 
-  // 2. Полигоны домов
-  if (geo && geo.features) {
-    L.geoJSON(geo, {
+  // Граница жилой зоны
+  if (boundary && boundary.features) {
+    L.geoJSON(boundary, {
+      style: {
+        color: '#111',
+        weight: 1.5,
+        dashArray: '4 4',
+        fillColor: '#111',
+        fillOpacity: 0.03
+      },
+      interactive: false
+    }).addTo(map);
+  }
+
+  // Дома
+  if (houses && houses.features) {
+    L.geoJSON(houses, {
       style: f => {
         const hasInfo = byOsmId.has(String(f.properties.osm_id));
         return {
@@ -66,8 +76,6 @@ Promise.all([
       onEachFeature: (f, layer) => {
         const osmId = String(f.properties.osm_id);
         const info = byOsmId.get(osmId);
-        layer._isBuilding = true;
-
         if (info) {
           layer.bindPopup(popupHtml(info), popupOpts);
           layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.14 }));
@@ -80,9 +88,9 @@ Promise.all([
     }).addTo(map);
   }
 
-  // 3. Точки без osm_id (произвольные) — маркеры
+  // Произвольные точки
   pointsData.points.forEach(p => {
-    if (p.osm_id) return;            // дома уже на полигонах
+    if (p.osm_id) return;
     if (p.lat == null || p.lon == null) return;
 
     const isHouse = p.type === 'house';
