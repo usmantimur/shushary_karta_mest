@@ -3,35 +3,32 @@
     {
       "id": "house-valdayskaya-25",
       "type": "house",
+      "attach": "polygon",
       "osm_id": "12930111",
       "name": "Валдайская ул., 25",
       "meta": "ЖК · 25 этажей · 2019",
       "desc": "Современный жилой комплекс на Валдайской. 25 этажей, сдан в 2019 году. Типовой пример новой застройки Шушар.",
-      "photo": "img/placeholder.svg",
-      "lat": 59.8062,
-      "lon": 30.3538
+      "photo": "img/placeholder.svg"
     },
     {
       "id": "house-volna",
       "type": "house",
+      "attach": "polygon",
       "osm_id": "120078310",
       "name": "ЖК «Волна»",
       "meta": "Новгородский пр., 10 · 24 этажа · Дальпитерстрой",
       "desc": "ЖК «Волна» от Дальпитерстрой. 24 этажа, кирпично-монолитная технология. Один из новых домов на Новгородском проспекте.",
-      "photo": "img/placeholder.svg",
-      "lat": 59.8037,
-      "lon": 30.3601
+      "photo": "img/placeholder.svg"
     },
     {
       "id": "house-nordica",
       "type": "house",
+      "attach": "polygon",
       "osm_id": "298840207",
       "name": "ЖК Nordica",
       "meta": "Новгородский пр., 7 к2 · 25 этажей · Полис",
       "desc": "ЖК Nordica от «Полиса». 25 этажей. Пример коммерческой застройки 2010-х с выраженным акцентом на автомобиль.",
-      "photo": "img/placeholder.svg",
-      "lat": 59.8051,
-      "lon": 30.3572
+      "photo": "img/placeholder.svg"
     },
     {
       "id": "test-1",
