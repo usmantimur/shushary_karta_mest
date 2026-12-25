@@ -133,4 +133,19 @@ Promise.all([
       .addTo(map)
       .bindPopup(popupHtml(p), popupOpts);
   });
+
+  /* ---------- Масштаб попапа по зуму ---------- */
+const POP_BASE_ZOOM = 14;   // при этом зуме попап обычного размера
+const POP_MIN_SCALE = 0.72; // минимальный размер (на дальнем зуме)
+const POP_MAX_SCALE = 1.0;  // максимальный (на близком)
+
+function updatePopupScale() {
+  const z = map.getZoom();
+  // Чем дальше (меньше zoom), тем меньше попап
+  const raw = 1 - (POP_BASE_ZOOM - z) * 0.08;
+  const scale = Math.max(POP_MIN_SCALE, Math.min(POP_MAX_SCALE, raw));
+  document.documentElement.style.setProperty('--pop-scale', scale);
+}
+map.on('zoomend', updatePopupScale);
+updatePopupScale();
 });
