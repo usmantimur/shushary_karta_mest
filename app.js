@@ -17,6 +17,7 @@ document.getElementById('home-btn').addEventListener('click', () => {
   map.flyTo(HOME_VIEW.center, HOME_VIEW.zoom, { duration: 0.6 });
 });
 
+/* ---------- Попап ---------- */
 function popupHtml(p) {
   const kicker = p.type === 'house' ? 'Жилой дом' : 'Точка на карте';
   return `
@@ -36,6 +37,13 @@ const popupOpts = {
   className: 'popup'
 };
 
+/* ---------- Цвета активных домов ---------- */
+const ACTIVE_FILL = '#b9a7e0';
+const ACTIVE_STROKE = '#6b4fa8';
+const ACTIVE_FILL_OPACITY = 0.28;
+const ACTIVE_HOVER_OPACITY = 0.42;
+const ACTIVE_CLICK_OPACITY = 0.55;
+
 const byOsmId = new Map();
 
 Promise.all([
@@ -47,7 +55,7 @@ Promise.all([
     if (p.osm_id) byOsmId.set(String(p.osm_id), p);
   });
 
-  // Граница жилой зоны
+  /* Граница жилой зоны */
   if (boundary && boundary.features) {
     L.geoJSON(boundary, {
       style: {
@@ -61,25 +69,45 @@ Promise.all([
     }).addTo(map);
   }
 
-  // Дома
+  /* Дома */
   if (houses && houses.features) {
     L.geoJSON(houses, {
       style: f => {
         const hasInfo = byOsmId.has(String(f.properties.osm_id));
-        return {
-          color: hasInfo ? '#111' : '#888',
-          weight: hasInfo ? 1.5 : 1,
-          fillColor: '#111',
-          fillOpacity: hasInfo ? 0.04 : 0.02
-        };
+        return hasInfo
+          ? { color: ACTIVE_STROKE, weight: 1.5, fillColor: ACTIVE_FILL, fillOpacity: ACTIVE_FILL_OPACITY }
+          : { color: '#888', weight: 1, fillColor: '#111', fillOpacity: 0.02 };
       },
       onEachFeature: (f, layer) => {
         const osmId = String(f.properties.osm_id);
         const info = byOsmId.get(osmId);
+
         if (info) {
           layer.bindPopup(popupHtml(info), popupOpts);
-          layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.14 }));
-          layer.on('mouseout',  () => layer.setStyle({ fillOpacity: 0.04 }));
+
+          layer.on('mouseover', () => {
+            if (!layer._active) layer.setStyle({ fillOpacity: ACTIVE_HOVER_OPACITY, weight: 2 });
+          });
+          layer.on('mouseout', () => {
+            if (!layer._active) layer.setStyle({ fillOpacity: ACTIVE_FILL_OPACITY, weight: 1.5 });
+          });
+
+          layer.on('click', () => {
+            layer._active = true;
+            layer.setStyle({ fillOpacity: ACTIVE_CLICK_OPACITY, color: '#4b3578', weight: 2.2 });
+
+            const el = layer.getElement && layer.getElement();
+            if (el) {
+              el.classList.remove('pulse-once');
+              void el.offsetWidth; // рестарт анимации
+              el.classList.add('pulse-once');
+            }
+          });
+
+          layer.on('popupclose', () => {
+            layer._active = false;
+            layer.setStyle({ fillOpacity: ACTIVE_FILL_OPACITY, color: ACTIVE_STROKE, weight: 1.5 });
+          });
         } else {
           layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.08 }));
           layer.on('mouseout',  () => layer.setStyle({ fillOpacity: 0.02 }));
@@ -88,7 +116,7 @@ Promise.all([
     }).addTo(map);
   }
 
-  // Произвольные точки
+  /* Произвольные точки */
   pointsData.points.forEach(p => {
     if (p.osm_id) return;
     if (p.lat == null || p.lon == null) return;
