@@ -65,6 +65,13 @@ fetch('data/points.json')
         iconAnchor: isHouse ? [6, 6] : [7, 7]
       });
       const marker = L.marker([p.lat, p.lon], { icon }).addTo(map);
-      marker.on('click', (e) => openPopup(p, e.latlng));
+
+      marker.bindPopup(popupHtml(p), {
+        closeButton: true,
+        autoPan: true,
+        autoPanPadding: [24, 24],
+        offset: [0, -12],
+        className: 'popup'
+      });
     });
   });
