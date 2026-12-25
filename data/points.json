@@ -1,6 +1,16 @@
 {
   "points": [
     {
+      "id": "tserkov_voskr",
+      "type": "house",
+      "attach": "polygon",
+      "osm_id": "153072189",
+      "name": "Церковь Воскресения Христова",
+      "meta": "Церковь",
+      "desc": "Что-то невероятное. Текстура, цвет...",
+      "photo": "img/tserkov.png"
+    },
+    {
       "id": "house-valdayskaya-25",
       "type": "house",
       "attach": "polygon",
