@@ -17,6 +17,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ---------- Шапка ---------- */
 .topbar {
   height: 72px;
   display: flex;
@@ -25,10 +26,25 @@ html, body {
   padding: 0 24px;
   border-bottom: 1px solid var(--line);
 }
-.topbar__title h1 { margin: 0; font-size: 18px; letter-spacing: 0.08em; font-weight: 600; }
-.topbar__title p { margin: 2px 0 0; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
-.topbar__meta { font-size: 11px; color: var(--muted); letter-spacing: 0.12em; }
+.topbar__title h1 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+.topbar__title p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.topbar__meta {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+}
 
+/* ---------- Раскладка ---------- */
 .layout {
   position: relative;
   height: calc(100vh - 72px - 40px);
@@ -39,11 +55,12 @@ html, body {
   background: #fafafa;
 }
 
+/* ---------- Подложка ---------- */
 .leaflet-tile-pane {
   filter: grayscale(1) contrast(1.04) brightness(1.02);
 }
 
-/* Маркеры */
+/* ---------- Маркеры ---------- */
 .marker-house {
   width: 12px;
   height: 12px;
@@ -72,7 +89,7 @@ html, body {
 }
 .marker-test::before { display: none; }
 
-/* Попап */
+/* ---------- Попап ---------- */
 .leaflet-popup-content-wrapper {
   border-radius: 22px;
   border: 1.5px solid var(--ink);
@@ -128,11 +145,11 @@ html, body {
   to   { opacity: 1; }
 }
 
-/* Кнопка домой */
+/* ---------- Кнопка "домой" ---------- */
 .home-btn {
   position: absolute;
   top: 16px;
-  left: 56px;
+  right: 56px;
   z-index: 500;
   width: 34px;
   height: 34px;
@@ -148,7 +165,7 @@ html, body {
 .home-btn:hover { background: var(--soft); }
 .home-btn svg { display: block; }
 
-/* Подвал */
+/* ---------- Подвал ---------- */
 .site-footer {
   height: 40px;
   display: flex;
@@ -162,19 +179,28 @@ html, body {
   background: #fff;
 }
 
-/* Полигоны домов */
+/* ---------- Полигоны домов ---------- */
 .leaflet-interactive.building {
   cursor: pointer;
-  transition: fill-opacity .12s ease;
+  transition: fill-opacity .12s ease, stroke-width .12s ease;
 }
-.leaflet-interactive.building:hover { fill-opacity: .14; }
-.leaflet-interactive.building.has-info { stroke: #111; stroke-width: 1.5; }
 
+/* Анимация клика: лёгкий "пульс" */
+@keyframes pulseOnce {
+  0%   { filter: none; }
+  35%  { filter: drop-shadow(0 0 6px rgba(107, 79, 168, .55)); }
+  100% { filter: none; }
+}
+.pulse-once {
+  animation: pulseOnce .45s ease-out;
+}
+
+/* ---------- Мобильная версия ---------- */
 @media (max-width: 720px) {
   .topbar { height: 60px; padding: 0 16px; }
   .topbar__title h1 { font-size: 15px; }
   .layout { height: calc(100vh - 60px - 40px); }
   .site-footer { padding: 0 16px; font-size: 9px; }
-  .home-btn { top: 12px; left: 52px; }
+  .home-btn { top: 12px; right: 52px; }
   .leaflet-popup-content { width: 260px !important; }
 }
