@@ -1,9 +1,10 @@
 const SHUSHARY_CENTER = [59.8050, 30.3580];
-const ZOOM = 14;
+const SHUSHARY_ZOOM = 14;
+const HOME_VIEW = { center: SHUSHARY_CENTER, zoom: SHUSHARY_ZOOM };
 
 const map = L.map('map', {
   center: SHUSHARY_CENTER,
-  zoom: ZOOM,
+  zoom: SHUSHARY_ZOOM,
   zoomControl: true
 });
 
@@ -12,20 +13,12 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_L
   maxZoom: 16
 }).addTo(map);
 
-fetch('data/buildings.geojson')
-  .then(r => r.ok ? r.json() : null)
-  .then(geo => {
-    if (!geo) return;
-    L.geoJSON(geo, {
-      style: { color: '#111', weight: 1, fillColor: '#111', fillOpacity: 0.03 },
-      onEachFeature: (f, layer) => {
-        layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.12 }));
-        layer.on('mouseout',  () => layer.setStyle({ fillOpacity: 0.03 }));
-      }
-    }).addTo(map);
-  })
-  .catch(() => {});
+/* ---------- Кнопка "домой" ---------- */
+document.getElementById('home-btn').addEventListener('click', () => {
+  map.flyTo(HOME_VIEW.center, HOME_VIEW.zoom, { duration: 0.6 });
+});
 
+/* ---------- Попап ---------- */
 function popupHtml(p) {
   const kicker = p.type === 'house' ? 'Жилой дом' : 'Точка на карте';
   return `
@@ -38,26 +31,70 @@ function popupHtml(p) {
     </div>
   `;
 }
+const popupOpts = {
+  closeButton: true,
+  autoPan: true,
+  autoPanPadding: [24, 24],
+  className: 'popup'
+};
 
-fetch('data/points.json')
-  .then(r => r.json())
-  .then(data => {
-    data.points.forEach(p => {
-      const isHouse = p.type === 'house';
-      const icon = L.divIcon({
-        className: '',
-        html: `<div class="${isHouse ? 'marker-house' : 'marker-test'}"></div>`,
-        iconSize: isHouse ? [12, 12] : [14, 14],
-        iconAnchor: isHouse ? [6, 6] : [7, 7]
-      });
+/* ---------- Загрузка точек и полигонов ---------- */
+const byOsmId = new Map();   // osm_id -> описание
+const markers = [];          // точки без полигона
 
-      L.marker([p.lat, p.lon], { icon })
-        .addTo(map)
-        .bindPopup(popupHtml(p), {
-          closeButton: true,
-          autoPan: true,
-          autoPanPadding: [24, 24],
-          className: 'popup'
-        });
-    });
+Promise.all([
+  fetch('data/points.json').then(r => r.json()),
+  fetch('data/buildings.geojson').then(r => r.ok ? r.json() : null).catch(() => null)
+]).then(([pointsData, geo]) => {
+  // 1. Индекс описаний по osm_id
+  pointsData.points.forEach(p => {
+    if (p.osm_id) byOsmId.set(String(p.osm_id), p);
   });
+
+  // 2. Полигоны домов
+  if (geo && geo.features) {
+    L.geoJSON(geo, {
+      style: f => {
+        const hasInfo = byOsmId.has(String(f.properties.osm_id));
+        return {
+          color: hasInfo ? '#111' : '#888',
+          weight: hasInfo ? 1.5 : 1,
+          fillColor: '#111',
+          fillOpacity: hasInfo ? 0.04 : 0.02
+        };
+      },
+      onEachFeature: (f, layer) => {
+        const osmId = String(f.properties.osm_id);
+        const info = byOsmId.get(osmId);
+        layer._isBuilding = true;
+
+        if (info) {
+          layer.bindPopup(popupHtml(info), popupOpts);
+          layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.14 }));
+          layer.on('mouseout',  () => layer.setStyle({ fillOpacity: 0.04 }));
+        } else {
+          layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.08 }));
+          layer.on('mouseout',  () => layer.setStyle({ fillOpacity: 0.02 }));
+        }
+      }
+    }).addTo(map);
+  }
+
+  // 3. Точки без osm_id (произвольные) — маркеры
+  pointsData.points.forEach(p => {
+    if (p.osm_id) return;            // дома уже на полигонах
+    if (p.lat == null || p.lon == null) return;
+
+    const isHouse = p.type === 'house';
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="${isHouse ? 'marker-house' : 'marker-test'}"></div>`,
+      iconSize: isHouse ? [12, 12] : [14, 14],
+      iconAnchor: isHouse ? [6, 6] : [7, 7]
+    });
+
+    L.marker([p.lat, p.lon], { icon })
+      .addTo(map)
+      .bindPopup(popupHtml(p), popupOpts);
+  });
+});
