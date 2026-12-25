@@ -26,15 +26,6 @@ fetch('data/buildings.geojson')
   })
   .catch(() => {});
 
-/* ---------- Попап ---------- */
-const popup = L.popup({
-  closeButton: true,
-  autoPan: true,
-  autoPanPadding: [24, 24],
-  offset: [0, -10],
-  className: 'popup'
-});
-
 function popupHtml(p) {
   const kicker = p.type === 'house' ? 'Жилой дом' : 'Точка на карте';
   return `
@@ -44,13 +35,8 @@ function popupHtml(p) {
       <h3 class="pop__title">${p.name}</h3>
       <p class="pop__meta">${p.meta || ''}</p>
       <p class="pop__desc">${p.desc || ''}</p>
-      <button class="pop__btn" type="button" disabled>Скоро можно будет предложить своё</button>
     </div>
   `;
-}
-
-function openPopup(p, latlng) {
-  popup.setLatLng(latlng).setContent(popupHtml(p)).openOn(map);
 }
 
 fetch('data/points.json')
@@ -64,14 +50,15 @@ fetch('data/points.json')
         iconSize: isHouse ? [12, 12] : [14, 14],
         iconAnchor: isHouse ? [6, 6] : [7, 7]
       });
-      const marker = L.marker([p.lat, p.lon], { icon }).addTo(map);
 
-      marker.bindPopup(popupHtml(p), {
-        closeButton: true,
-        autoPan: true,
-        autoPanPadding: [24, 24],
-        offset: [0, -12],
-        className: 'popup'
-      });
+      L.marker([p.lat, p.lon], { icon })
+        .addTo(map)
+        .bindPopup(popupHtml(p), {
+          closeButton: true,
+          autoPan: true,
+          autoPanPadding: [24, 24],
+          offset: [0, -12],
+          className: 'popup'
+        });
     });
   });
