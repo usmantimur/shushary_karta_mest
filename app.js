@@ -26,21 +26,32 @@ fetch('data/buildings.geojson')
   })
   .catch(() => {});
 
-const panel = document.getElementById('panel');
-const panelPhoto = document.getElementById('panel-photo');
-const panelTitle = document.getElementById('panel-title');
-const panelMeta = document.getElementById('panel-meta');
-const panelDesc = document.getElementById('panel-desc');
+/* ---------- Попап ---------- */
+const popup = L.popup({
+  closeButton: true,
+  autoPan: true,
+  autoPanPadding: [24, 24],
+  offset: [0, -10],
+  className: 'popup'
+});
 
-function openPanel(p) {
-  panelPhoto.src = p.photo || 'img/placeholder.svg';
-  panelTitle.textContent = p.name;
-  panelMeta.textContent = p.meta || '';
-  panelDesc.textContent = p.desc || '';
-  panel.hidden = false;
+function popupHtml(p) {
+  const kicker = p.type === 'house' ? 'Жилой дом' : 'Точка на карте';
+  return `
+    <div class="pop">
+      <img class="pop__photo" src="${p.photo || 'img/placeholder.svg'}" alt="">
+      <p class="pop__kicker">${kicker}</p>
+      <h3 class="pop__title">${p.name}</h3>
+      <p class="pop__meta">${p.meta || ''}</p>
+      <p class="pop__desc">${p.desc || ''}</p>
+      <button class="pop__btn" type="button" disabled>Скоро можно будет предложить своё</button>
+    </div>
+  `;
 }
-function closePanel() { panel.hidden = true; }
-document.getElementById('panel-close').addEventListener('click', closePanel);
+
+function openPopup(p, latlng) {
+  popup.setLatLng(latlng).setContent(popupHtml(p)).openOn(map);
+}
 
 fetch('data/points.json')
   .then(r => r.json())
@@ -54,6 +65,6 @@ fetch('data/points.json')
         iconAnchor: isHouse ? [6, 6] : [7, 7]
       });
       const marker = L.marker([p.lat, p.lon], { icon }).addTo(map);
-      marker.on('click', () => openPanel(p));
+      marker.on('click', (e) => openPopup(p, e.latlng));
     });
   });
