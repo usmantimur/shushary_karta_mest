@@ -1,4 +1,134 @@
-/* ---------- Кнопка "домой" ---------- */
+:root {
+  --ink: #111;
+  --muted: #6b6b6b;
+  --line: #d9d9d9;
+  --bg: #ffffff;
+  --soft: #f2f2f2;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.topbar {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.topbar__title h1 { margin: 0; font-size: 18px; letter-spacing: 0.08em; font-weight: 600; }
+.topbar__title p { margin: 2px 0 0; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+.topbar__meta { font-size: 11px; color: var(--muted); letter-spacing: 0.12em; }
+
+.layout {
+  position: relative;
+  height: calc(100vh - 72px - 40px);
+}
+.map {
+  position: absolute;
+  inset: 0;
+  background: #fafafa;
+}
+
+.leaflet-tile-pane {
+  filter: grayscale(1) contrast(1.04) brightness(1.02);
+}
+
+/* Маркеры */
+.marker-house {
+  width: 12px;
+  height: 12px;
+  background: #3a3a3a;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #3a3a3a;
+}
+.marker-test {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #3a3a3a;
+  background: #fff;
+  position: relative;
+}
+.marker-test::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #3a3a3a;
+  transform: translate(-50%, -50%);
+}
+.marker-test::before { display: none; }
+
+/* Попап */
+.leaflet-popup-content-wrapper {
+  border-radius: 22px;
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 18px 45px rgba(0,0,0,.16);
+  padding: 0;
+  overflow: hidden;
+}
+.leaflet-popup-content {
+  margin: 0;
+  width: 300px !important;
+  font-family: inherit;
+}
+.leaflet-popup-tip {
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+  background: #fff;
+}
+.leaflet-popup-close-button {
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 20px !important;
+  color: var(--ink) !important;
+  top: 8px !important;
+  right: 8px !important;
+}
+.leaflet-popup-close-button:hover { color: var(--muted) !important; }
+
+.pop { padding: 22px 22px 20px; text-align: left; }
+.pop__photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.pop__kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.pop__title { font-size: 17px; line-height: 1.35; font-weight: 600; margin: 0 0 14px; }
+.pop__meta { font-size: 11px; color: var(--muted); margin: 0 0 14px; }
+.pop__desc { font-size: 13px; line-height: 1.55; color: #222; margin: 0; }
+
+.leaflet-popup { animation: popFade .16s ease-out both; }
+@keyframes popFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Кнопка домой */
 .home-btn {
   position: absolute;
   top: 16px;
@@ -18,7 +148,7 @@
 .home-btn:hover { background: var(--soft); }
 .home-btn svg { display: block; }
 
-/* ---------- Подвал ---------- */
+/* Подвал */
 .site-footer {
   height: 40px;
   display: flex;
@@ -32,24 +162,19 @@
   background: #fff;
 }
 
-/* Подвал отнимает высоту у карты */
-.layout { height: calc(100vh - 72px - 40px); }
-
-@media (max-width: 720px) {
-  .layout { height: calc(100vh - 60px - 40px); }
-  .site-footer { padding: 0 16px; font-size: 9px; }
-  .home-btn { top: 12px; left: 52px; }
-}
-
-/* ---------- Полигоны домов ---------- */
+/* Полигоны домов */
 .leaflet-interactive.building {
   cursor: pointer;
   transition: fill-opacity .12s ease;
 }
-.leaflet-interactive.building:hover {
-  fill-opacity: .14;
-}
-.leaflet-interactive.building.has-info {
-  stroke: #111;
-  stroke-width: 1.5;
+.leaflet-interactive.building:hover { fill-opacity: .14; }
+.leaflet-interactive.building.has-info { stroke: #111; stroke-width: 1.5; }
+
+@media (max-width: 720px) {
+  .topbar { height: 60px; padding: 0 16px; }
+  .topbar__title h1 { font-size: 15px; }
+  .layout { height: calc(100vh - 60px - 40px); }
+  .site-footer { padding: 0 16px; font-size: 9px; }
+  .home-btn { top: 12px; left: 52px; }
+  .leaflet-popup-content { width: 260px !important; }
 }
