@@ -58,4 +58,3 @@ fetch('data/points.json')
       marker.on('click', () => openPanel(p));
     });
   });
-EOF
