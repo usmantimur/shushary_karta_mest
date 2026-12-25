@@ -1,4 +1,3 @@
-cat > data/points.json <<'EOF'
 {
   "points": [
     {
@@ -56,4 +55,3 @@ cat > data/points.json <<'EOF'
     }
   ]
 }
-EOF
