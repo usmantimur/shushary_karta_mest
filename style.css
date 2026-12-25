@@ -18,6 +18,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ---------- Шапка ---------- */
 .topbar {
   height: 72px;
   display: flex;
@@ -44,6 +45,7 @@ html, body {
   letter-spacing: 0.12em;
 }
 
+/* ---------- Раскладка ---------- */
 .layout {
   position: relative;
   height: calc(100vh - 72px);
@@ -54,83 +56,24 @@ html, body {
   background: #fafafa;
 }
 
-.panel {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: var(--panel-w);
-  height: 100%;
-  background: var(--bg);
-  border-left: 1px solid var(--line);
-  overflow-y: auto;
-  z-index: 1000;
-}
-.panel__close {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  color: var(--ink);
-  z-index: 2;
-}
-.panel__close:hover { background: var(--soft); }
-
-.panel__photo {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  background: var(--soft);
-  border-bottom: 1px solid var(--line);
-}
-.panel__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+/* ---------- Подложка ---------- */
+.leaflet-tile-pane {
+  filter: grayscale(1) contrast(1.04) brightness(1.02);
 }
 
-.panel__body { padding: 20px 20px 32px; }
-.panel__body h2 {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.2;
-  font-weight: 600;
-}
-.panel__meta {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--muted);
-  letter-spacing: 0.04em;
-}
-.panel__rule {
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: 18px 0;
-}
-.panel__desc {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: #222;
-}
-
+/* ---------- Маркеры (монохром, пастельный чёрный) ---------- */
 .marker-house {
   width: 12px;
   height: 12px;
-  background: var(--ink);
+  background: #3a3a3a;
   border: 2px solid #fff;
-  box-shadow: 0 0 0 1px var(--ink);
+  box-shadow: 0 0 0 1px #3a3a3a;
 }
 .marker-test {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid var(--ink);
+  border: 2px solid #3a3a3a;
   background: #fff;
   position: relative;
 }
@@ -138,31 +81,13 @@ html, body {
 .marker-test::after {
   content: "";
   position: absolute;
-  background: var(--ink);
+  background: #3a3a3a;
 }
 .marker-test::before {
   left: 50%; top: 2px; bottom: 2px; width: 1px; transform: translateX(-50%);
 }
 .marker-test::after {
   top: 50%; left: 2px; right: 2px; height: 1px; transform: translateY(-50%);
-}
-
-@media (max-width: 720px) {
-  .topbar { height: 60px; padding: 0 16px; }
-  .topbar__title h1 { font-size: 15px; }
-  .layout { height: calc(100vh - 60px); }
-  .panel {
-    top: auto;
-    bottom: 0;
-    width: 100%;
-    height: 62%;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-}
-
-.leaflet-tile-pane {
-  filter: grayscale(1) contrast(1.05) brightness(1.02);
 }
 
 /* ---------- Попап ---------- */
@@ -181,6 +106,7 @@ html, body {
 .leaflet-popup-tip {
   border: 1.5px solid var(--ink);
   box-shadow: none;
+  background: #fff;
 }
 .leaflet-popup-close-button {
   width: 34px !important;
@@ -192,10 +118,7 @@ html, body {
 }
 .leaflet-popup-close-button:hover { color: var(--muted) !important; }
 
-.pop {
-  padding: 22px 22px 20px;
-  text-align: left;
-}
+.pop { padding: 22px 22px 20px; text-align: left; }
 .pop__photo {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -228,27 +151,22 @@ html, body {
   font-size: 13px;
   line-height: 1.55;
   color: #222;
-  margin: 0 0 18px;
+  margin: 0;
 }
-.pop__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--ink);
-  color: #fff;
-  border: 0;
-  border-radius: 999px;
-  padding: 12px 18px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.pop__btn:hover { background: #333; }
 
+/* Плавное появление — только opacity, без transform! */
 .leaflet-popup {
-  animation: popIn .18s ease-out both;
+  animation: popFade .16s ease-out both;
 }
-@keyframes popIn {
-  from { opacity: 0; transform: translateY(8px) scale(.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+@keyframes popFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------- Мобильная версия ---------- */
+@media (max-width: 720px) {
+  .topbar { height: 60px; padding: 0 16px; }
+  .topbar__title h1 { font-size: 15px; }
+  .layout { height: calc(100vh - 60px); }
+  .leaflet-popup-content { width: 260px !important; }
 }
