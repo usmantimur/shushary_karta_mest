@@ -4,6 +4,7 @@
   --line: #d9d9d9;
   --bg: #ffffff;
   --soft: #f2f2f2;
+  --pop-scale: 1;
 }
 
 * { box-sizing: border-box; }
@@ -15,6 +16,16 @@ html, body {
   color: var(--ink);
   font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Минималистичное выделение текста ---------- */
+::selection {
+  background: #e6e6e6;
+  color: #111;
+}
+::-moz-selection {
+  background: #e6e6e6;
+  color: #111;
 }
 
 /* ---------- Шапка ---------- */
@@ -101,6 +112,7 @@ html, body {
   margin: 0;
   width: 300px !important;
   font-family: inherit;
+  transform-origin: top center;
 }
 .leaflet-popup-tip {
   border: 1.5px solid var(--ink);
@@ -117,7 +129,14 @@ html, body {
 }
 .leaflet-popup-close-button:hover { color: var(--muted) !important; }
 
-.pop { padding: 22px 22px 20px; text-align: left; }
+.pop {
+  padding: 22px 22px 20px;
+  text-align: left;
+  width: 300px;
+  transform: scale(var(--pop-scale, 1));
+  transform-origin: top center;
+  transition: transform .2s ease;
+}
 .pop__photo {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -185,7 +204,6 @@ html, body {
   transition: fill-opacity .12s ease, stroke-width .12s ease;
 }
 
-/* Анимация клика: лёгкий "пульс" */
 @keyframes pulseOnce {
   0%   { filter: none; }
   35%  { filter: drop-shadow(0 0 6px rgba(107, 79, 168, .55)); }
@@ -203,4 +221,5 @@ html, body {
   .site-footer { padding: 0 16px; font-size: 9px; }
   .home-btn { top: 12px; right: 52px; }
   .leaflet-popup-content { width: 260px !important; }
+  .pop { width: 260px; padding: 18px 18px 16px; }
 }
