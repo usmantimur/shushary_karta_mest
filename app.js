@@ -1,4 +1,3 @@
-cat > app.js <<'EOF'
 const SHUSHARY_CENTER = [59.8050, 30.3580];
 const ZOOM = 14;
 
