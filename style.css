@@ -62,33 +62,16 @@ html, body {
 }
 
 /* ---------- Маркеры (монохром, пастельный чёрный) ---------- */
-.marker-house {
-  width: 12px;
-  height: 12px;
+.marker-test {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: #3a3a3a;
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px #3a3a3a;
 }
-.marker-test {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid #3a3a3a;
-  background: #fff;
-  position: relative;
-}
 .marker-test::before,
-.marker-test::after {
-  content: "";
-  position: absolute;
-  background: #3a3a3a;
-}
-.marker-test::before {
-  left: 50%; top: 2px; bottom: 2px; width: 1px; transform: translateX(-50%);
-}
-.marker-test::after {
-  top: 50%; left: 2px; right: 2px; height: 1px; transform: translateY(-50%);
-}
+.marker-test::after { display: none; }
 
 /* ---------- Попап ---------- */
 .leaflet-popup-content-wrapper {
