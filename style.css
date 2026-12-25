@@ -58,7 +58,7 @@ html, body {
 /* ---------- Раскладка ---------- */
 .layout {
   position: relative;
-  height: calc(100vh - 72px - 40px);
+  height: calc(100vh - 72px - 40px - 118px);
 }
 .map {
   position: absolute;
@@ -217,9 +217,80 @@ html, body {
 @media (max-width: 720px) {
   .topbar { height: 60px; padding: 0 16px; }
   .topbar__title h1 { font-size: 15px; }
-  .layout { height: calc(100vh - 60px - 40px); }
+  .layout { height: calc(100vh - 60px - 40px - 100px); }
   .site-footer { padding: 0 16px; font-size: 9px; }
   .home-btn { top: 12px; right: 52px; }
   .leaflet-popup-content { width: 260px !important; }
   .pop { width: 260px; padding: 18px 18px 16px; }
+
+  /* ---------- Лента интересных мест ---------- */
+.strip {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.strip__track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 14px 24px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #d9d9d9 transparent;
+}
+.strip__track::-webkit-scrollbar { height: 6px; }
+.strip__track::-webkit-scrollbar-thumb { background: #d9d9d9; border-radius: 3px; }
+
+.strip-card {
+  flex: 0 0 240px;
+  scroll-snap-align: start;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  transition: border-color .15s ease, transform .15s ease;
+  font-family: inherit;
+  color: inherit;
+}
+.strip-card:hover {
+  border-color: #6b4fa8;
+  transform: translateY(-2px);
+}
+.strip-card__photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+.strip-card__body { padding: 12px 14px 14px; }
+.strip-card__kicker {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+.strip-card__title {
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.strip-card__meta {
+  font-size: 10px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+@media (max-width: 720px) {
+  .strip__track { padding: 12px 16px; gap: 10px; }
+  .strip-card { flex-basis: 200px; }
+}
 }
