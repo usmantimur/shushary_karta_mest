@@ -11,8 +11,17 @@ const map = L.map('map', {
 
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
   attribution: '&copy; Esri, HERE, Garmin',
-  maxZoom: 16
+  maxZoom: 16,
+  pane: 'tilePane'
 }).addTo(map);
+
+map.createPane('maskPane');
+map.getPane('maskPane').style.zIndex = 350;
+map.getPane('maskPane').style.pointerEvents = 'none';
+
+map.createPane('boundaryPane');
+map.getPane('boundaryPane').style.zIndex = 360;
+map.getPane('boundaryPane').style.pointerEvents = 'none';
 
 document.getElementById('home-btn').addEventListener('click', () => {
   map.flyTo(HOME_VIEW.center, HOME_VIEW.zoom, { duration: 0.6 });
@@ -96,14 +105,25 @@ Promise.all([
 
   if (boundary && boundary.features) {
     L.geoJSON(boundary, {
+      pane: 'maskPane',
+      interactive: false,
+      style: {
+        color: '#ffffff',
+        weight: 0,
+        fillColor: '#ffffff',
+        fillOpacity: 1
+      }
+    }).addTo(map);
+
+    L.geoJSON(boundary, {
+      pane: 'boundaryPane',
+      interactive: false,
       style: {
         color: '#111',
         weight: 1.5,
         dashArray: '4 4',
-        fillColor: '#111',
-        fillOpacity: 0.03
-      },
-      interactive: false
+        fill: false
+      }
     }).addTo(map);
   }
 
@@ -255,6 +275,24 @@ function updatePopupScale() {
 }
 map.on('zoomend', updatePopupScale);
 updatePopupScale();
+
+/* ---------- Появление секции ---------- */
+const placesSection = document.querySelector('.places');
+if (placesSection) {
+  placesSection.classList.add('is-reveal-ready');
+  if ('IntersectionObserver' in window) {
+    const placesObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        placesObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    placesObserver.observe(placesSection);
+  } else {
+    placesSection.classList.add('is-revealed');
+  }
+}
 
 /* ---------- Предложить место ---------- */
 const suggestBtn = document.getElementById('suggest-btn');
