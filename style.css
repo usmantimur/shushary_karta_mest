@@ -49,10 +49,33 @@ html, body {
   color: var(--muted);
   letter-spacing: 0.04em;
 }
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
 .topbar__meta {
   font-size: 11px;
   color: var(--muted);
   letter-spacing: 0.12em;
+}
+.suggest-btn {
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--ink);
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.suggest-btn:hover,
+.suggest-btn.is-active {
+  background: #6b4fa8;
+  border-color: #6b4fa8;
+  color: #fff;
 }
 
 /* ---------- Карта ---------- */
@@ -235,8 +258,7 @@ html, body {
 
 .place-card {
   flex: 0 0 calc((100% - 32px) / 3);
-  min-width: 260px;
-  max-width: 420px;
+  min-width: 0;
   scroll-snap-align: start;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -249,6 +271,8 @@ html, body {
   color: inherit;
   display: flex;
   flex-direction: column;
+  appearance: none;
+  -webkit-appearance: none;
   transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
 }
 .place-card:hover {
@@ -256,14 +280,25 @@ html, body {
   transform: translateY(-3px);
   box-shadow: 0 12px 30px rgba(0,0,0,.08);
 }
-.place-card__photo {
+.place-card__media {
+  display: block;
   width: 100%;
   height: 150px;
-  object-fit: cover;
-  display: block;
+  flex: 0 0 150px;
+  overflow: hidden;
   background: var(--soft);
   border-bottom: 1px solid var(--line);
-  flex: none;
+  position: relative;
+}
+.place-card__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 150px;
+  max-height: 150px;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
 .place-card__body { padding: 14px 16px 16px; }
 .place-card__kicker {
@@ -302,12 +337,178 @@ html, body {
 }
 
 /* ---------- Мобильная версия ---------- */
+/* ---------- Режим выбора / форма ---------- */
+.layout.is-picking { cursor: crosshair; }
+.layout.is-picking .leaflet-container { cursor: crosshair; }
+
+.pick-banner {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid var(--ink);
+  padding: 10px 14px;
+  max-width: calc(100% - 120px);
+}
+.pick-banner[hidden] { display: none; }
+.pick-banner p {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.pick-banner__cancel {
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--line);
+  padding: 0 0 0 14px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.pick-banner__cancel:hover { color: var(--ink); }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(255,255,255,.72);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.modal[hidden] { display: none; }
+.modal__panel {
+  width: min(440px, 100%);
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 28px 26px 24px;
+  box-shadow: 0 18px 45px rgba(0,0,0,.12);
+}
+.modal__kicker {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.modal__panel h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.modal__loc {
+  margin: 0 0 18px;
+  font-size: 12px;
+  color: #6b4fa8;
+  line-height: 1.4;
+}
+.suggest-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.suggest-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.suggest-form input,
+.suggest-form select,
+.suggest-form textarea {
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff;
+}
+.suggest-form input:focus,
+.suggest-form select:focus,
+.suggest-form textarea:focus {
+  outline: none;
+  border-color: #6b4fa8;
+}
+.modal__hint {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.modal__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.btn-primary,
+.btn-ghost {
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-primary {
+  background: #6b4fa8;
+  color: #fff;
+  border: 1px solid #6b4fa8;
+}
+.btn-primary:hover { background: #4b3578; border-color: #4b3578; }
+.btn-ghost {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.btn-ghost:hover { background: var(--soft); }
+
+.marker-pick {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #6b4fa8;
+  background: #fff;
+  position: relative;
+}
+.marker-pick::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #6b4fa8;
+  transform: translate(-50%, -50%);
+}
+
 @media (max-width: 900px) {
   .place-card { flex: 0 0 60%; }
 }
 @media (max-width: 720px) {
   .topbar { height: 60px; padding: 0 16px; }
   .topbar__title h1 { font-size: 15px; }
+  .topbar__meta { display: none; }
   .layout { height: calc(100vh - 60px - 40px); }
   .site-footer { padding: 0 16px; font-size: 9px; }
   .home-btn { top: 12px; right: 52px; }
@@ -315,5 +516,8 @@ html, body {
   .pop { width: 260px; padding: 18px 18px 16px; }
   .places { padding: 24px 16px 32px; }
   .place-card { flex: 0 0 82%; }
-  .place-card__photo { height: 130px; }
+  .place-card__media { height: 130px; flex-basis: 130px; }
+  .place-card__photo { height: 130px; max-height: 130px; }
+  .pick-banner { top: auto; bottom: 16px; max-width: calc(100% - 24px); }
+  .suggest-btn { font-size: 10px; padding: 6px 8px; }
 }

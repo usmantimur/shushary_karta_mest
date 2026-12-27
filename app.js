@@ -1,6 +1,7 @@
 const SHUSHARY_CENTER = [59.8050, 30.3580];
 const SHUSHARY_ZOOM = 14;
 const HOME_VIEW = { center: SHUSHARY_CENTER, zoom: SHUSHARY_ZOOM };
+const GITHUB_NEW_ISSUE = 'https://github.com/usmantimur/shushary_karta_mest/issues/new';
 
 const map = L.map('map', {
   center: SHUSHARY_CENTER,
@@ -37,6 +38,22 @@ const popupOpts = {
   className: 'popup'
 };
 
+function escapeHtml(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function houseAddress(props) {
+  if (!props) return '';
+  const street = props['addr:street'];
+  const num = props['addr:housenumber'];
+  if (street && num) return `${street}, ${num}`;
+  return street || num || '';
+}
+
 /* ---------- Цвета активных домов ---------- */
 const ACTIVE_FILL = '#b9a7e0';
 const ACTIVE_STROKE = '#6b4fa8';
@@ -46,17 +63,37 @@ const ACTIVE_CLICK_OPACITY = 0.55;
 
 const byOsmId = new Map();
 const layersById = new Map();
+const houseLayers = [];
+
+let pickMode = false;
+let pickDraft = null;
+let pickMarker = null;
+let pickHouseLayer = null;
+let suppressMapClick = false;
+
+function jsonOrNull(url) {
+  return fetch(url).then(async r => {
+    if (!r.ok) return null;
+    const text = await r.text();
+    try {
+      return JSON.parse(text);
+    } catch (err) {
+      console.error('Невалидный JSON:', url, err);
+      return null;
+    }
+  }).catch(() => null);
+}
 
 Promise.all([
-  fetch('data/points.json').then(r => r.json()),
-  fetch('data/boundary.geojson').then(r => r.ok ? r.json() : null).catch(() => null),
-  fetch('data/houses.geojson').then(r => r.ok ? r.json() : null).catch(() => null)
+  jsonOrNull('data/points.json'),
+  jsonOrNull('data/boundary.geojson'),
+  jsonOrNull('data/houses.geojson')
 ]).then(([pointsData, boundary, houses]) => {
-  pointsData.points.forEach(p => {
+  const points = (pointsData && pointsData.points) || [];
+  points.forEach(p => {
     if (p.osm_id) byOsmId.set(String(p.osm_id), p);
   });
 
-  /* Граница жилой зоны */
   if (boundary && boundary.features) {
     L.geoJSON(boundary, {
       style: {
@@ -70,31 +107,38 @@ Promise.all([
     }).addTo(map);
   }
 
-  /* Дома */
   if (houses && houses.features) {
     L.geoJSON(houses, {
       style: f => {
         const hasInfo = byOsmId.has(String(f.properties.osm_id));
         return hasInfo
-          ? { color: ACTIVE_STROKE, weight: 1.5, fillColor: ACTIVE_FILL, fillOpacity: ACTIVE_FILL_OPACITY }
-          : { color: '#888', weight: 1, fillColor: '#111', fillOpacity: 0.02 };
+          ? { color: ACTIVE_STROKE, weight: 1.5, fillColor: ACTIVE_FILL, fillOpacity: ACTIVE_FILL_OPACITY, className: 'building' }
+          : { color: '#888', weight: 1, fillColor: '#111', fillOpacity: 0.02, className: 'building' };
       },
       onEachFeature: (f, layer) => {
         const osmId = String(f.properties.osm_id);
         const info = byOsmId.get(osmId);
+        houseLayers.push({ layer, feature: f });
 
         if (info) {
           layer.bindPopup(popupHtml(info), popupOpts);
           layersById.set(info.id, layer);
 
           layer.on('mouseover', () => {
-            if (!layer._active) layer.setStyle({ fillOpacity: ACTIVE_HOVER_OPACITY, weight: 2 });
+            if (pickMode || layer._active) return;
+            layer.setStyle({ fillOpacity: ACTIVE_HOVER_OPACITY, weight: 2 });
           });
           layer.on('mouseout', () => {
-            if (!layer._active) layer.setStyle({ fillOpacity: ACTIVE_FILL_OPACITY, weight: 1.5 });
+            if (pickMode || layer._active) return;
+            layer.setStyle({ fillOpacity: ACTIVE_FILL_OPACITY, weight: 1.5 });
           });
 
-          layer.on('click', () => {
+          layer.on('click', e => {
+            if (pickMode) {
+              L.DomEvent.stop(e);
+              selectHouse(f, layer);
+              return;
+            }
             layer._active = true;
             layer.setStyle({ fillOpacity: ACTIVE_CLICK_OPACITY, color: '#4b3578', weight: 2.2 });
 
@@ -111,15 +155,23 @@ Promise.all([
             layer.setStyle({ fillOpacity: ACTIVE_FILL_OPACITY, color: ACTIVE_STROKE, weight: 1.5 });
           });
         } else {
-          layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.08 }));
-          layer.on('mouseout',  () => layer.setStyle({ fillOpacity: 0.02 }));
+          layer.on('mouseover', () => {
+            if (!pickMode) layer.setStyle({ fillOpacity: 0.08 });
+          });
+          layer.on('mouseout', () => {
+            if (!pickMode && layer !== pickHouseLayer) layer.setStyle({ fillOpacity: 0.02 });
+          });
+          layer.on('click', e => {
+            if (!pickMode) return;
+            L.DomEvent.stop(e);
+            selectHouse(f, layer);
+          });
         }
       }
     }).addTo(map);
   }
 
-  /* Произвольные точки */
-  pointsData.points.forEach(p => {
+  points.forEach(p => {
     if (p.osm_id) return;
     if (p.lat == null || p.lon == null) return;
 
@@ -137,8 +189,16 @@ Promise.all([
     layersById.set(p.id, marker);
   });
 
-  /* Лента */
-  buildStrip(pointsData.points);
+  buildStrip(points);
+});
+
+map.on('click', e => {
+  if (suppressMapClick) {
+    suppressMapClick = false;
+    return;
+  }
+  if (!pickMode) return;
+  selectFreePoint(e.latlng);
 });
 
 /* ---------- Лента ---------- */
@@ -152,11 +212,13 @@ function buildStrip(points) {
     card.type = 'button';
     card.className = 'place-card';
     card.innerHTML = `
-      <img class="place-card__photo" src="${p.photo || 'img/placeholder.svg'}" alt="">
+      <span class="place-card__media">
+        <img class="place-card__photo" src="${escapeHtml(p.photo || 'img/placeholder.svg')}" alt="">
+      </span>
       <div class="place-card__body">
         <p class="place-card__kicker">${p.type === 'house' ? 'Жилой дом' : 'Точка на карте'}</p>
-        <h3 class="place-card__title">${p.name}</h3>
-        <p class="place-card__meta">${p.meta || ''}</p>
+        <h3 class="place-card__title">${escapeHtml(p.name)}</h3>
+        <p class="place-card__meta">${escapeHtml(p.meta || '')}</p>
       </div>
     `;
     card.addEventListener('click', () => focusPoint(p));
@@ -193,3 +255,150 @@ function updatePopupScale() {
 }
 map.on('zoomend', updatePopupScale);
 updatePopupScale();
+
+/* ---------- Предложить место ---------- */
+const suggestBtn = document.getElementById('suggest-btn');
+const pickBanner = document.getElementById('pick-banner');
+const pickCancel = document.getElementById('pick-cancel');
+const suggestModal = document.getElementById('suggest-modal');
+const suggestForm = document.getElementById('suggest-form');
+const suggestLoc = document.getElementById('suggest-loc');
+const suggestCancel = document.getElementById('suggest-cancel');
+const layoutEl = document.querySelector('.layout');
+
+suggestBtn.addEventListener('click', () => {
+  if (pickMode) {
+    exitPickMode();
+    return;
+  }
+  enterPickMode();
+});
+pickCancel.addEventListener('click', exitPickMode);
+suggestCancel.addEventListener('click', () => closeSuggestModal(true));
+suggestModal.addEventListener('click', e => {
+  if (e.target === suggestModal) closeSuggestModal(true);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!suggestModal.hidden) closeSuggestModal(true);
+  else if (pickMode) exitPickMode();
+});
+
+function enterPickMode() {
+  pickMode = true;
+  map.closePopup();
+  layoutEl.classList.add('is-picking');
+  suggestBtn.classList.add('is-active');
+  pickBanner.hidden = false;
+}
+
+function exitPickMode() {
+  pickMode = false;
+  layoutEl.classList.remove('is-picking');
+  suggestBtn.classList.remove('is-active');
+  pickBanner.hidden = true;
+  clearPickGraphics();
+}
+
+function clearPickGraphics() {
+  if (pickMarker) {
+    map.removeLayer(pickMarker);
+    pickMarker = null;
+  }
+  if (pickHouseLayer) {
+    const osmId = String(pickHouseLayer.feature.properties.osm_id);
+    const hasInfo = byOsmId.has(osmId);
+    pickHouseLayer.setStyle(hasInfo
+      ? { fillOpacity: ACTIVE_FILL_OPACITY, color: ACTIVE_STROKE, weight: 1.5 }
+      : { fillOpacity: 0.02, color: '#888', weight: 1 });
+    pickHouseLayer = null;
+  }
+}
+
+function selectHouse(feature, layer) {
+  suppressMapClick = true;
+  map.closePopup();
+  clearPickGraphics();
+  pickHouseLayer = layer;
+  pickHouseLayer.feature = feature;
+  layer.setStyle({ fillOpacity: ACTIVE_CLICK_OPACITY, color: '#4b3578', weight: 2.2 });
+  const addr = houseAddress(feature.properties);
+  const osmId = String(feature.properties.osm_id);
+  pickDraft = {
+    kind: 'house',
+    osm_id: osmId,
+    address: addr,
+    lat: null,
+    lon: null
+  };
+  openSuggestModal(addr ? `Дом · ${addr} · OSM ${osmId}` : `Дом · OSM ${osmId}`);
+}
+
+function selectFreePoint(latlng) {
+  clearPickGraphics();
+  pickMarker = L.marker(latlng, {
+    icon: L.divIcon({
+      className: '',
+      html: '<div class="marker-pick"></div>',
+      iconSize: [14, 14],
+      iconAnchor: [7, 7]
+    })
+  }).addTo(map);
+  const lat = +latlng.lat.toFixed(6);
+  const lon = +latlng.lng.toFixed(6);
+  pickDraft = { kind: 'point', osm_id: '', address: '', lat, lon };
+  openSuggestModal(`Точка · ${lat}, ${lon}`);
+}
+
+function openSuggestModal(locText) {
+  pickMode = false;
+  layoutEl.classList.remove('is-picking');
+  pickBanner.hidden = true;
+  suggestBtn.classList.remove('is-active');
+  suggestLoc.textContent = locText;
+  suggestForm.reset();
+  suggestModal.hidden = false;
+  const nameInput = suggestForm.elements.name;
+  if (nameInput) nameInput.focus();
+}
+
+function closeSuggestModal(cancelPick) {
+  suggestModal.hidden = true;
+  if (cancelPick) {
+    pickDraft = null;
+    clearPickGraphics();
+  }
+}
+
+suggestForm.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!pickDraft) return;
+  const fd = new FormData(suggestForm);
+  const name = (fd.get('name') || '').toString().trim();
+  const category = (fd.get('category') || '').toString().trim();
+  const desc = (fd.get('desc') || '').toString().trim();
+  const photo = (fd.get('photo') || '').toString().trim();
+  const author = (fd.get('author') || '').toString().trim();
+
+  const title = `Место: ${name}`;
+  const body = [
+    '## Предложение места',
+    '',
+    `**Название:** ${name}`,
+    `**Категория:** ${category}`,
+    `**Описание:** ${desc}`,
+    `**Фото:** ${photo || '—'}`,
+    `**Автор:** ${author || '—'}`,
+    '',
+    '### Координаты / привязка',
+    pickDraft.kind === 'house'
+      ? `**Тип:** дом\n**osm_id:** ${pickDraft.osm_id}\n**Адрес:** ${pickDraft.address || '—'}`
+      : `**Тип:** точка\n**lat:** ${pickDraft.lat}\n**lon:** ${pickDraft.lon}`,
+    '',
+    '_Локальная демонстрация механики. Модерация вручную, добавление в `data/points.json`._'
+  ].join('\n');
+
+  const url = `${GITHUB_NEW_ISSUE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  window.open(url, '_blank', 'noopener');
+  closeSuggestModal(true);
+});

@@ -1,4 +1,3 @@
-cat > scripts/fetch_osm.py <<'EOF'
 #!/usr/bin/env python3
 import csv, json, sys, urllib.request, urllib.parse
 
@@ -72,5 +71,3 @@ def main(csv_path):
 
 if __name__ == "__main__":
     main(sys.argv[1])
-EOF
-chmod +x scripts/fetch_osm.py
