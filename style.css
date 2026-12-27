@@ -55,10 +55,10 @@ html, body {
   letter-spacing: 0.12em;
 }
 
-/* ---------- Раскладка ---------- */
+/* ---------- Карта ---------- */
 .layout {
   position: relative;
-  height: calc(100vh - 72px - 40px - 118px);
+  height: calc(100vh - 72px - 40px);
 }
 .map {
   position: absolute;
@@ -184,20 +184,6 @@ html, body {
 .home-btn:hover { background: var(--soft); }
 .home-btn svg { display: block; }
 
-/* ---------- Подвал ---------- */
-.site-footer {
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  border-top: 1px solid var(--line);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  background: #fff;
-}
-
 /* ---------- Полигоны домов ---------- */
 .leaflet-interactive.building {
   cursor: pointer;
@@ -213,66 +199,74 @@ html, body {
   animation: pulseOnce .45s ease-out;
 }
 
-/* ---------- Мобильная версия ---------- */
-@media (max-width: 720px) {
-  .topbar { height: 60px; padding: 0 16px; }
-  .topbar__title h1 { font-size: 15px; }
-  .layout { height: calc(100vh - 60px - 40px - 100px); }
-  .site-footer { padding: 0 16px; font-size: 9px; }
-  .home-btn { top: 12px; right: 52px; }
-  .leaflet-popup-content { width: 260px !important; }
-  .pop { width: 260px; padding: 18px 18px 16px; }
-
- /* ---------- Лента интересных мест ---------- */
-.strip {
+/* ---------- Секция "Интересные места" ---------- */
+.places {
   background: #fff;
-  border-bottom: 1px solid var(--line);
-  overflow: hidden;
+  padding: 32px 24px 40px;
+  border-top: 1px solid var(--line);
 }
-.strip__track {
+.places__head { margin-bottom: 18px; }
+.places__kicker {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.places__head h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 34px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.places__track {
   display: flex;
-  gap: 12px;
+  gap: 16px;
   overflow-x: auto;
-  padding: 14px 24px;
+  padding-bottom: 14px;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
   scrollbar-color: #d9d9d9 transparent;
 }
-.strip__track::-webkit-scrollbar { height: 6px; }
-.strip__track::-webkit-scrollbar-thumb { background: #d9d9d9; border-radius: 3px; }
+.places__track::-webkit-scrollbar { height: 6px; }
+.places__track::-webkit-scrollbar-thumb { background: #d9d9d9; border-radius: 3px; }
 
-.strip-card {
-  /* ровно 3 карточки в видимой области */
-  flex: 0 0 calc((100% - 24px) / 3);
+.place-card {
+  flex: 0 0 calc((100% - 32px) / 3);
+  min-width: 260px;
+  max-width: 420px;
   scroll-snap-align: start;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   background: #fff;
   overflow: hidden;
   cursor: pointer;
   text-align: left;
   padding: 0;
-  transition: border-color .15s ease, transform .15s ease;
   font-family: inherit;
   color: inherit;
   display: flex;
   flex-direction: column;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
 }
-.strip-card:hover {
+.place-card:hover {
   border-color: #6b4fa8;
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.08);
 }
-.strip-card__photo {
+.place-card__photo {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: 150px;
   object-fit: cover;
   display: block;
   background: var(--soft);
   border-bottom: 1px solid var(--line);
   flex: none;
 }
-.strip-card__body { padding: 12px 14px 14px; }
-.strip-card__kicker {
+.place-card__body { padding: 14px 16px 16px; }
+.place-card__kicker {
   font-size: 9px;
   font-weight: 800;
   letter-spacing: .12em;
@@ -280,22 +274,46 @@ html, body {
   color: var(--muted);
   margin: 0 0 6px;
 }
-.strip-card__title {
-  font-size: 14px;
+.place-card__title {
+  font-size: 15px;
   line-height: 1.3;
   font-weight: 600;
-  margin: 0 0 4px;
+  margin: 0 0 6px;
 }
-.strip-card__meta {
-  font-size: 10px;
+.place-card__meta {
+  font-size: 11px;
   color: var(--muted);
   margin: 0;
   line-height: 1.4;
 }
 
-@media (max-width: 720px) {
-  .strip__track { padding: 12px 16px; gap: 10px; }
-  /* на мобиле — 1.2 карточки, чтобы было видно, что можно листать */
-  .strip-card { flex: 0 0 78%; }
+/* ---------- Подвал ---------- */
+.site-footer {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: #fff;
 }
 
+/* ---------- Мобильная версия ---------- */
+@media (max-width: 900px) {
+  .place-card { flex: 0 0 60%; }
+}
+@media (max-width: 720px) {
+  .topbar { height: 60px; padding: 0 16px; }
+  .topbar__title h1 { font-size: 15px; }
+  .layout { height: calc(100vh - 60px - 40px); }
+  .site-footer { padding: 0 16px; font-size: 9px; }
+  .home-btn { top: 12px; right: 52px; }
+  .leaflet-popup-content { width: 260px !important; }
+  .pop { width: 260px; padding: 18px 18px 16px; }
+  .places { padding: 24px 16px 32px; }
+  .place-card { flex: 0 0 82%; }
+  .place-card__photo { height: 130px; }
+}
