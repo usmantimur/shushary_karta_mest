@@ -45,7 +45,7 @@ const ACTIVE_HOVER_OPACITY = 0.42;
 const ACTIVE_CLICK_OPACITY = 0.55;
 
 const byOsmId = new Map();
-const layersById = new Map(); // id -> слой (полигон или маркер)
+const layersById = new Map();
 
 Promise.all([
   fetch('data/points.json').then(r => r.json()),
@@ -144,18 +144,19 @@ Promise.all([
 /* ---------- Лента ---------- */
 function buildStrip(points) {
   const track = document.getElementById('strip-track');
+  if (!track) return;
   track.innerHTML = '';
 
   points.forEach(p => {
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'strip-card';
+    card.className = 'place-card';
     card.innerHTML = `
-      <img class="strip-card__photo" src="${p.photo || 'img/placeholder.svg'}" alt="">
-      <div class="strip-card__body">
-        <p class="strip-card__kicker">${p.type === 'house' ? 'Жилой дом' : 'Точка на карте'}</p>
-        <h3 class="strip-card__title">${p.name}</h3>
-        <p class="strip-card__meta">${p.meta || ''}</p>
+      <img class="place-card__photo" src="${p.photo || 'img/placeholder.svg'}" alt="">
+      <div class="place-card__body">
+        <p class="place-card__kicker">${p.type === 'house' ? 'Жилой дом' : 'Точка на карте'}</p>
+        <h3 class="place-card__title">${p.name}</h3>
+        <p class="place-card__meta">${p.meta || ''}</p>
       </div>
     `;
     card.addEventListener('click', () => focusPoint(p));
@@ -168,13 +169,11 @@ function focusPoint(p) {
   if (!layer) return;
 
   if (layer.getBounds) {
-    // Полигон дома
     const bounds = layer.getBounds();
     const center = bounds.getCenter();
     map.flyTo(center, Math.max(map.getZoom(), 16), { duration: 0.6 });
     layer.openPopup();
   } else {
-    // Маркер
     const latlng = layer.getLatLng();
     map.flyTo(latlng, Math.max(map.getZoom(), 16), { duration: 0.6 });
     layer.openPopup();
