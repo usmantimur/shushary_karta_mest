@@ -223,7 +223,7 @@ html, body {
   .leaflet-popup-content { width: 260px !important; }
   .pop { width: 260px; padding: 18px 18px 16px; }
 
-  /* ---------- Лента интересных мест ---------- */
+ /* ---------- Лента интересных мест ---------- */
 .strip {
   background: #fff;
   border-bottom: 1px solid var(--line);
@@ -242,7 +242,8 @@ html, body {
 .strip__track::-webkit-scrollbar-thumb { background: #d9d9d9; border-radius: 3px; }
 
 .strip-card {
-  flex: 0 0 240px;
+  /* ровно 3 карточки в видимой области */
+  flex: 0 0 calc((100% - 24px) / 3);
   scroll-snap-align: start;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -254,6 +255,8 @@ html, body {
   transition: border-color .15s ease, transform .15s ease;
   font-family: inherit;
   color: inherit;
+  display: flex;
+  flex-direction: column;
 }
 .strip-card:hover {
   border-color: #6b4fa8;
@@ -266,6 +269,7 @@ html, body {
   display: block;
   background: var(--soft);
   border-bottom: 1px solid var(--line);
+  flex: none;
 }
 .strip-card__body { padding: 12px 14px 14px; }
 .strip-card__kicker {
@@ -291,6 +295,7 @@ html, body {
 
 @media (max-width: 720px) {
   .strip__track { padding: 12px 16px; gap: 10px; }
-  .strip-card { flex-basis: 200px; }
+  /* на мобиле — 1.2 карточки, чтобы было видно, что можно листать */
+  .strip-card { flex: 0 0 78%; }
 }
-}
+
