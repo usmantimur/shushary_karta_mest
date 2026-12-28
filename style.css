@@ -104,25 +104,15 @@ html, body {
   box-shadow: 0 0 0 1px #3a3a3a;
 }
 .marker-test {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  border: 1.5px solid #3a3a3a;
-  background: #fff;
-  position: relative;
+  background: #6b4fa8;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #6b4fa8;
 }
-.marker-test::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #3a3a3a;
-  transform: translate(-50%, -50%);
-}
-.marker-test::before { display: none; }
+.marker-test::before,
+.marker-test::after { display: none; }
 
 /* ---------- Попап ---------- */
 .leaflet-popup-content-wrapper {
