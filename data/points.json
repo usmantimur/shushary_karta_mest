@@ -1,5 +1,14 @@
-{
-  "points": [
+"points": [
+    {
+      "id": "tserkov_voskr",
+      "type": "house",
+      "attach": "polygon",
+      "osm_id": "153072189",
+        "name": "Церковь Воскресения Христова",
+      "meta": "Церковь",
+      "desc": "Что-то невероятное. Текстура, цвет...",
+      "photo": "img/tserkov.png"
+    },
     {
       "id": "shushary-cemetery",
       "type": "point",
@@ -29,16 +38,6 @@
       "photo": "img/placeholder.svg",
       "lat": 59.793314,
       "lon": 30.424211
-    },
-    {
-      "id": "church-resurrection",
-      "type": "point",
-      "name": "Церковь Воскресения Христова",
-      "meta": "Храм",
-      "desc": "Церковь Воскресения Христова — один из главных храмов Шушар. Современная постройка с выразительным силуэтом.",
-      "photo": "img/placeholder.svg",
-      "lat": 59.807923,
-      "lon": 30.384404
     },
     {
       "id": "chapel-xenia",
